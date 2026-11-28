@@ -1,0 +1,10 @@
+services:
+  gfi-signal-v2:
+    build: .
+    ports: ["127.0.0.1:8766:8766"]
+    volumes: ["gfi-v2-state:/state"]
+    restart: unless-stopped
+    environment:
+      GFI_SECURE_COOKIE: "0" # set 1 behind an HTTPS product gateway
+volumes:
+  gfi-v2-state:
