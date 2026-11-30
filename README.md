@@ -1,15 +1,17 @@
 # Signal_GFIVIP_4h V2
 
-V2 là một repo và dịch vụ local riêng để so sánh với [V1](https://github.com/TBAH-IOT/Signal_GFIVIP_4h). V2 dùng **MOM16 quantile 3% + BASIS cố định ≤ −0,10%**. Giao diện, API, model ID, signal ID, SQLite state và cổng chạy của V2 tách khỏi V1. Cả hai chỉ theo dõi lệnh mô phỏng; không gửi lệnh tới sàn.
+Signal_GFIVIP_4h V2 là dịch vụ theo dõi tín hiệu LONG 4 giờ, dùng **MOM16 quantile 3% + BASIS cố định ≤ −0,10%**. Dịch vụ có giao diện web, API và cơ sở dữ liệu SQLite để theo dõi lệnh mô phỏng cùng hiệu suất mô hình.
 
-## Chạy hai web cùng lúc
+## Khởi chạy
 
-| Bản | Repo | Web local | Quy tắc |
-| --- | --- | --- | --- |
-| V1 | `Signal_GFIVIP_4h` | http://127.0.0.1:8765 | MOM16 quantile 1% + BASIS quantile 1% |
-| V2 | `Signal_GFIVIP_4h_V2` | http://127.0.0.1:8766 | MOM16 quantile 3% + BASIS ≤ −0,10% |
+Trên Windows, cần Python 3.13 và kết nối Internet. Mở PowerShell trong thư mục repo và chạy các lệnh sau.
 
-Trên Windows, cần Python 3.13 và kết nối Internet. Trong từng thư mục repo, chạy `./install.ps1`, sau đó `./start_live.ps1` trong hai cửa sổ PowerShell riêng. Mỗi repo dùng `state/model.sqlite3` riêng theo mặc định. `start_offline.ps1` chỉ xem snapshot đã đóng gói. Có thể chạy `python -m mom_basis serve --mode live --port 8766 --state-dir state_v2` để chỉ định state V2 khác. Backend tự tải bù nến Binance sau lần đầu chạy và tiếp tục cập nhật mỗi 15 phút.
+```powershell
+.\install.ps1
+.\start_live.ps1
+```
+
+Dịch vụ lưu trạng thái tại `state/model.sqlite3` theo mặc định. `start_offline.ps1` dùng để xem snapshot đã đóng gói. Có thể chạy `.\.venv\Scripts\python.exe -m mom_basis serve --mode live --port 8766 --state-dir state_v2` để chọn thư mục state khác. Backend tự tải bù nến Binance sau lần đầu chạy và tiếp tục cập nhật mỗi 15 phút.
 
 Sau khi khởi động V2, mở http://127.0.0.1:8766. Giữ cửa sổ PowerShell chạy dịch vụ và nhấn `Ctrl+C` khi muốn dừng.
 
@@ -47,4 +49,4 @@ python -m mom_basis sync
 python -m pytest -q
 ```
 
-`replay` kiểm tra checksum và tính lại toàn bộ danh mục từ dữ liệu đóng gói. `sync` tải đến ranh giới nến Binance hiện tại, dùng state riêng của V2. API `/api/model` công bố rõ `mom_quantile=0.03`, `basis_threshold=-0.001` và `profile_id` V2. API `/api/health` cho biết mốc dữ liệu và trạng thái live. So sánh V1/V2 cùng thời điểm ở [docs/COMPARISON.md](docs/COMPARISON.md).
+`replay` kiểm tra checksum và tính lại toàn bộ danh mục từ dữ liệu đóng gói. `sync` tải đến ranh giới nến Binance hiện tại. API `/api/model` công bố rõ `mom_quantile=0.03`, `basis_threshold=-0.001` và `profile_id` V2. API `/api/health` cho biết mốc dữ liệu và trạng thái live. Kết quả snapshot được ghi tại [docs/SNAPSHOT.md](docs/SNAPSHOT.md).

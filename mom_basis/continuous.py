@@ -351,7 +351,7 @@ def initialize_snapshot(store):
     manifest_path=ROOT/"data"/"continuous"/"manifest.json"
     if not manifest_path.exists():
         return
-    # Preserve a deployed v1 ledger before its old gap policy is replaced by full reconstruction.
+    # Archive an existing ledger before reconstructing the complete trading history.
     if any(t.get("origin")=="forward_paper" for t in store.trades()):
         archive=store.path.parent/"legacy_v1_before_continuous.sqlite3"
         if not archive.exists():
