@@ -11,6 +11,19 @@ V2 là một repo và dịch vụ local riêng để so sánh với [V1](https:/
 
 Trên Windows, cần Python 3.13 và kết nối Internet. Trong từng thư mục repo, chạy `./install.ps1`, sau đó `./start_live.ps1` trong hai cửa sổ PowerShell riêng. Mỗi repo dùng `state/model.sqlite3` riêng theo mặc định. `start_offline.ps1` chỉ xem snapshot đã đóng gói. Có thể chạy `python -m mom_basis serve --mode live --port 8766 --state-dir state_v2` để chỉ định state V2 khác. Backend tự tải bù nến Binance sau lần đầu chạy và tiếp tục cập nhật mỗi 15 phút.
 
+Sau khi khởi động V2, mở http://127.0.0.1:8766. Giữ cửa sổ PowerShell chạy dịch vụ và nhấn `Ctrl+C` khi muốn dừng.
+
+### Kiểm tra đồng bộ live
+
+Trong cửa sổ PowerShell khác, kiểm tra trạng thái bằng lệnh sau.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8766/api/health |
+    Select-Object mode, data_current, data_as_of_ms, feed_stale
+```
+
+Khi dữ liệu đã bắt kịp nến Binance hiện tại, `mode` là `live`, `data_current` là `True` và `feed_stale` là `False`. `data_as_of_ms` là mốc dữ liệu theo Unix milliseconds UTC. Lần khởi động đầu có thể cần chờ tải bù lịch sử.
+
 ## Cấu hình V2
 
 - 20 coin cố định: BTC, ETH, SOL, ZEC, BNB, XRP, NEAR, DOGE, UNI, SUI, ENA, LINK, AVAX, ADA, BCH, FIL, LTC, DOT, ARB, AAVE.
@@ -21,6 +34,8 @@ Trên Windows, cần Python 3.13 và kết nối Internet. Trong từng thư m�
 - Vốn chung 10.000 USDT, 500 USDT/lệnh, không chồng vị thế cùng coin, không vay, không SL/TP/DCA. Chi phí giả định 10 bps (0,1%) **tổng hai đầu**.
 
 Chi tiết công thức và tính nhân quả ở [docs/MODEL_SPEC.md](docs/MODEL_SPEC.md).
+
+Giao diện hiển thị **winrate trước phí** trên các lệnh đã đóng. **PnL sau phí** đã trừ chi phí giả định 10 bps tổng hai đầu. **Max drawdown** tính trên equity mark-to-market mỗi 15 phút, đã ghi nhận chi phí theo thời điểm vào và đóng lệnh.
 
 ## Snapshot đóng gói và kiểm tra
 
